@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
-import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -21,7 +20,6 @@ class MainActivity : AppCompatActivity() {
         val principalInput = findViewById<EditText>(R.id.input_principal)
         val winRateInput = findViewById<EditText>(R.id.input_winrate)
         val oddsInput = findViewById<EditText>(R.id.input_odds)
-        val netRadio = findViewById<RadioButton>(R.id.radio_net)
         val calcButton = findViewById<Button>(R.id.btn_calculate)
 
         val riskCard = findViewById<TextView>(R.id.risk_card)
@@ -35,12 +33,13 @@ class MainActivity : AppCompatActivity() {
             val odds = oddsInput.text.toString().toDoubleOrNull()
 
             when {
-                principal == null || principal <= 0 -> toast("请输入大于 0 的本金")
+                principal == null || principal <= 0 -> toast("请先填写：你有多少钱可以投")
                 winRatePct == null || winRatePct <= 0 || winRatePct >= 100 ->
-                    toast("胜率需在 0 到 100 之间（不含端点）")
-                odds == null || odds <= 0 -> toast("请输入大于 0 的赔率")
+                    toast("赢的概率要填 0 到 100 之间的数，比如 60")
+                odds == null || odds <= 0 -> toast("赢了几倍要填大于 0 的数，比如 2")
                 else -> {
-                    val oddsType = if (netRadio.isChecked) OddsType.NET else OddsType.GROSS
+                    // 赔率固定用「净赔率」口径：赢一次净赚本金的几倍
+                    val oddsType = OddsType.NET
                     val winRate = winRatePct / 100.0
                     val result = try {
                         KellyCalculator.calculate(principal, winRate, odds, oddsType)
