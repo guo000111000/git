@@ -11,8 +11,11 @@ import kotlin.math.roundToInt
  * @param aggressiveAmount 激进方案金额（3/4 凯利）
  * @param riskLevel 风险等级
  * @param riskLevelDesc 风险等级说明
- * @param edgeAmount 期望收益（正为有利，负为不利）
+ * @param edgeAmount 期望收益（每投入 1 元的净期望收益）
  * @param isPositive 是否为正期望（值得下注）
+ * @param breakthroughProb 盈亏平衡胜率（低于此胜率必亏）
+ * @param maxConsecutiveLoss 连续全亏多少次后本金减半（通俗解释用）
+ * @param halfKellyDrawdown 半凯利相对全凯利的大致回撤说明
  */
 data class KellyResult(
     val kellyFraction: Double,
@@ -22,7 +25,9 @@ data class KellyResult(
     val riskLevel: RiskLevel,
     val riskLevelDesc: String,
     val edgeAmount: Double,
-    val isPositive: Boolean
+    val isPositive: Boolean,
+    val breakEvenWinRate: Double,
+    val maxConsecutiveLoss: Int
 )
 
 enum class RiskLevel {
@@ -92,6 +97,19 @@ object KellyCalculator {
 
         val (level, desc) = assessRisk(kellyFraction, isPositive)
 
+        // 盈亏平衡胜率：使 f*=0 的胜率，即 p = 1/(b+1)
+        // 低于这个胜率，期望为负，长期必亏
+        val breakEvenWinRate = 1.0 / (b + 1.0)
+
+        // 连续全亏次数：若按满凯利下注，连输多少次后本金腰斩（约损失 50%）
+        // 每次亏损 f* 比例，连输 n 次后剩 (1 - f*)^n，求剩 50% 时的 n
+        val maxConsecutiveLoss = if (isPositive && kellyFraction > 0 && kellyFraction < 1) {
+            val n = kotlin.math.ln(0.5) / kotlin.math.ln(1.0 - kellyFraction)
+            kotlin.math.ceil(n).toInt()
+        } else {
+            0
+        }
+
         return KellyResult(
             kellyFraction = kellyFraction,
             recommendAmount = recommendAmount,
@@ -100,7 +118,9 @@ object KellyCalculator {
             riskLevel = level,
             riskLevelDesc = desc,
             edgeAmount = edge,
-            isPositive = isPositive
+            isPositive = isPositive,
+            breakEvenWinRate = breakEvenWinRate,
+            maxConsecutiveLoss = maxConsecutiveLoss
         )
     }
 
@@ -121,6 +141,14 @@ object KellyCalculator {
      */
     fun toPercent(fraction: Double): String {
         val pct = (fraction * 100 * 100).roundToInt() / 100.0
+        return "${pct}%"
+    }
+
+    /**
+     * 格式化胜率（0~1 小数 → 百分比），带两位
+     */
+    fun winRateToPercent(rate: Double): String {
+        val pct = (rate * 100 * 100).roundToInt() / 100.0
         return "${pct}%"
     }
 }
