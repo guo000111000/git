@@ -64,15 +64,52 @@ class MainActivity : AppCompatActivity() {
 
                     // 结果行
                     resultRows.removeAllViews()
-                    addResultRow(resultRows, "凯利比例", KellyCalculator.toPercent(result.kellyFraction), true)
-                    addResultRow(resultRows, "建议投入金额", "${moneyFormat.format(result.recommendAmount)} 元", true)
-                    addResultRow(resultRows, "保守方案（半凯利）", "${moneyFormat.format(result.conservativeAmount)} 元", false)
-                    addResultRow(resultRows, "激进方案（3/4 凯利）", "${moneyFormat.format(result.aggressiveAmount)} 元", false)
+
+                    // 核心结论
+                    addResultRow(resultRows, "建议投入比例", KellyCalculator.toPercent(result.kellyFraction), true)
+
+                    if (result.isPositive) {
+                        addResultRow(resultRows, "建议投入金额", "${moneyFormat.format(result.recommendAmount)} 元", true)
+                        addResultRow(resultRows, "稳健方案（半凯利）", "${moneyFormat.format(result.conservativeAmount)} 元", false)
+                        addResultRow(resultRows, "进取方案（3/4 凯利）", "${moneyFormat.format(result.aggressiveAmount)} 元", false)
+                    } else {
+                        addResultRow(resultRows, "建议投入金额", "0 元（不建议参与）", true)
+                    }
+
+                    // 期望值（通俗：每投 1 元长期赚/亏多少）
                     val edgeStr = if (result.edgeAmount > 0)
-                        "+${moneyFormat.format(result.edgeAmount)} 元"
+                        "每投 1 元，长期平均赚 ${moneyFormat.format(result.edgeAmount)} 元"
+                    else if (result.edgeAmount < 0)
+                        "每投 1 元，长期平均亏 ${moneyFormat.format(-result.edgeAmount)} 元"
                     else
-                        moneyFormat.format(result.edgeAmount) + " 元"
-                    addResultRow(resultRows, "期望收益（每投 1 元）", edgeStr, false)
+                        "每投 1 元，长期不赚不亏"
+                    addResultRow(resultRows, "期望值", edgeStr, false)
+
+                    // 盈亏平衡胜率
+                    addResultRow(
+                        resultRows,
+                        "保本胜率线",
+                        "胜率低于 ${KellyCalculator.winRateToPercent(result.breakEvenWinRate)} 就必亏",
+                        false
+                    )
+
+                    // 连续亏损抗风险提示
+                    if (result.maxConsecutiveLoss > 0) {
+                        addResultRow(
+                            resultRows,
+                            "扛得住连输吗",
+                            "按建议比例下注，连输 ${result.maxConsecutiveLoss} 次本金就腰斩",
+                            false
+                        )
+                    }
+
+                    // 仓位硬上限建议（专业风控：单笔不超过 10%）
+                    addResultRow(
+                        resultRows,
+                        "仓位红线",
+                        "无论结果如何，单笔别超过本金的 10%",
+                        false
+                    )
 
                     resultPanel.visibility = View.VISIBLE
                 }
