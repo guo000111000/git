@@ -23,64 +23,77 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="基于凯利公式的投入比例与仓位评估"
+            android:text="填三个数，告诉你该投多少、划不划算"
             android:textSize="14sp"
             android:textColor="#666666" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="① 本金：你有多少钱可以投？"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
 
         <EditText
             android:id="@+id/input_principal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:hint="本金（元），例如 10000"
+            android:layout_marginTop="6dp"
+            android:hint="比如 10000（元）"
             android:inputType="numberDecimal"
             android:maxLines="1" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="② 赢的概率：你觉得有几次能赢？"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
 
         <EditText
             android:id="@+id/input_winrate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="胜率（%），例如 60 表示 60%"
+            android:layout_marginTop="6dp"
+            android:hint="比如 60（表示 60% 会赢）"
             android:inputType="numberDecimal"
             android:maxLines="1" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="通俗：10 次里你估计能赢几次，就填那个数 × 10。\n比如 10 次赢 6 次，就填 60。"
+            android:textSize="12sp"
+            android:textColor="#999999" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="③ 赢了赚几倍：赢一次净赚本金的几倍？"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
 
         <EditText
             android:id="@+id/input_odds"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="赔率，例如 2"
+            android:layout_marginTop="6dp"
+            android:hint="比如 2（投 100 赢了净赚 200）"
             android:inputType="numberDecimal"
             android:maxLines="1" />
 
-        <RadioGroup
-            android:id="@+id/radio_group"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
-
-            <RadioButton
-                android:id="@+id/radio_net"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="净赔率" />
-
-            <RadioButton
-                android:id="@+id/radio_gross"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:text="含本金赔率" />
-        </RadioGroup>
-
         <TextView
-            android:id="@+id/odds_hint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="净赔率：投 1 赢净赚 2，就填 2"
+            android:layout_marginTop="6dp"
+            android:text="通俗：投 100，赢了额外赚回几百就填几。\n投 100 赢回 300（净赚 200），就填 2。"
             android:textSize="12sp"
             android:textColor="#999999" />
 
@@ -88,7 +101,7 @@
             android:id="@+id/btn_calculate"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="24dp"
             android:text="开始评估"
             android:textSize="18sp" />
 
